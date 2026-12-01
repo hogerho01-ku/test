@@ -2,7 +2,7 @@
 <html lang="ko"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나만의 맞춤 노래 추천 및 등록</title>
+<title>나만의 맞춤 노래 감상실</title>
 <style>
   :root {
     --primary: #ff6b6b;
@@ -19,29 +19,42 @@
     font-family: "Noto Sans KR", system-ui, sans-serif;
     background: var(--bg);
     color: var(--text);
-    padding: 24px 16px;
     display: flex;
     justify-content: center;
+    align-items: center;
     min-height: 100vh;
+    padding: 16px;
+    box-sizing: border-box;
   }
 
   .container {
     width: 100%;
-    max-width: 500px;
+    max-width: 480px;
     background: var(--card);
     border-radius: 20px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
     padding: 32px 24px;
     box-sizing: border-box;
-    height: fit-content;
   }
 
-  .view {
+  .page {
     display: none;
+    animation: fadeIn 0.3s ease-in-out;
   }
 
-  .view.active {
+  .page.active {
     display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .header-icon {
+    font-size: 36px;
+    text-align: center;
+    margin-bottom: 8px;
   }
 
   h1, h2 {
@@ -57,59 +70,51 @@
     margin: 0 0 24px;
   }
 
-  .filter-row {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-
-  .form-group {
-    flex: 1;
-    margin-bottom: 16px;
-  }
-
-  label {
-    display: block;
-    font-weight: 600;
-    font-size: 13px;
-    margin-bottom: 6px;
-    color: #495057;
-  }
-
-  select, input, textarea {
-    width: 100%;
-    padding: 12px;
-    border: 2px solid var(--border);
-    border-radius: 12px;
-    font-size: 14px;
-    background: #fff;
-    box-sizing: border-box;
-    outline: none;
-    font-family: inherit;
-  }
-
-  select:focus, input:focus, textarea:focus {
-    border-color: var(--primary);
-  }
-
-  .song-item {
+  .song-card {
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 16px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
     background: #fff;
+    display: flex;
+    align-items: center;
+    gap: 14px;
   }
 
-  .song-header {
+  .song-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+
+  .song-number {
+    background: #ffe3e3;
+    color: var(--primary);
+    font-weight: 700;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 6px;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .song-info {
+    flex-grow: 1;
+    overflow: hidden;
   }
 
   .song-title {
-    font-size: 16px;
     font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .song-artist {
@@ -117,63 +122,77 @@
     color: var(--muted);
   }
 
-  .song-desc {
+  .lyrics-box {
+    background: #f8f9fa;
+    border-left: 4px solid var(--primary);
+    padding: 16px;
+    border-radius: 0 12px 12px 0;
+    font-style: italic;
+    margin: 12px 0;
+    white-space: pre-line;
+    line-height: 1.6;
     font-size: 13px;
+    color: #343a40;
+  }
+
+  .detail-section {
+    background: #f8f9fa;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 14px;
+    font-size: 14px;
+    line-height: 1.6;
     color: #495057;
-    margin: 6px 0 10px;
+  }
+
+  .detail-section h4 {
+    margin: 0 0 6px 0;
+    color: var(--text);
+    font-size: 14px;
   }
 
   .btn {
     display: block;
     width: 100%;
     text-align: center;
-    background: var(--primary);
-    color: #fff;
+    background: #e9ecef;
+    color: #495057;
     border: none;
     text-decoration: none;
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
     box-sizing: border-box;
-    margin-top: 8px;
+    margin-top: 20px;
     transition: background 0.2s;
   }
 
   .btn:hover {
-    background: var(--primary-hover);
-  }
-
-  .btn-secondary {
-    background: #e9ecef;
-    color: #495057;
-    margin-top: 10px;
-  }
-
-  .btn-secondary:hover {
     background: #dee2e6;
   }
 
-  .btn-success {
-    background: #40c057;
-  }
-  .btn-success:hover {
-    background: #2b8a3e;
-  }
-
-  .review-card {
-    background: #f8f9fa;
-    border-radius: 10px;
-    padding: 12px;
-    margin-top: 10px;
-    font-size: 13px;
-  }
-
-  .nav-buttons {
+  .youtube-link {
     display: flex;
+    align-items: center;
+    justify-content: center;
     gap: 8px;
-    margin-bottom: 20px;
+    background: #ff0000;
+    color: white;
+    text-decoration: none;
+    padding: 14px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 15px;
+    box-shadow: 0 4px 12px rgba(255, 0, 0, 0.25);
+    transition: background 0.2s;
+    margin-top: 14px;
+  }
+
+  .youtube-link:hover {
+    background: #cc0000;
   }
 </style>
 <style data-studio="css">
@@ -323,277 +342,311 @@ html.st-dark img,html.st-dark video,html.st-dark iframe,html.st-dark canvas{filt
 </style></head>
 <body>
 
-<div class="container">
-
-  <!-- 상단 화면전환 탭 -->
-  <div class="nav-buttons">
-    <button class="btn" style="margin-top:0;" onclick="switchView('mainView')">🎵 추천 노래 보기</button>
-    <button class="btn btn-success" style="margin-top:0;" onclick="switchView('addView')">➕ 노래 직접 추가하기</button>
+<div class="container" style="position: relative; left: 7.5%; top: 7px; z-index: 5;">
+  
+  <!-- [1페이지] 노래 목록 화면 -->
+  <div id="page1" class="page active">
+    <div class="header-icon">🎵</div>
+    <h1>노래 설명</h1>
+    <p class="subtitle">노래를 선택하면 상세한 해설을 볼 수 있습니다</p>
+    
+    <div id="songListContainer" style="max-height: 500px; overflow-y: auto; padding-right: 4px;"></div>
   </div>
 
-  <!-- [화면 1] 장르 및 분위기 선택 & 노래 목록 -->
-  <div id="mainView" class="view active">
-    <h1>🎧 맞춤 노래 추천</h1>
-    <p class="subtitle">원하는 장르와 분위기를 골라보세요</p>
+  <!-- [2페이지] 세세하고 깊이 있는 곡 상세 해설 화면 -->
+  <div id="page2" class="page">
+    <div style="text-align: center; font-size: 32px; margin-bottom: 4px;">💿</div>
+    <h2 id="detailTitle" style="margin-bottom: 4px;">노래 제목</h2>
+    <p id="detailArtist" style="text-align:center; color:var(--muted); font-size:14px; margin-top:0; margin-bottom:16px;"></p>
+    
+    <div style="font-weight: 600; font-size: 14px; margin-bottom: 4px; color: #495057;">💡 곡 요약</div>
+    <p id="detailDesc" style="margin-top:0; font-size:13px; color:#495057; line-height: 1.5; background: #f8f9fa; padding: 10px; border-radius: 8px;"></p>
 
-    <div class="filter-row">
-      <div class="form-group" style="margin-bottom:0;">
-        <label for="genre">✨ 장르</label>
-        <select id="genre" onchange="renderSongs()">
-          <option value="ballad">발라드</option>
-          <option value="hiphop">힙합 / 알앤비</option>
-          <option value="pop">팝송 / 인디</option>
-        </select>
-      </div>
-
-      <div class="form-group" style="margin-bottom:0;">
-        <label for="mood">🎨 분위기</label>
-        <select id="mood" onchange="renderSongs()">
-          <option value="emotional">잔잔하고 감성적인</option>
-          <option value="upbeat">신나고 활기찬</option>
-          <option value="healing">위로가 되는 힐링</option>
-        </select>
-      </div>
+    <!-- 세세한 해설 영역 -->
+    <div class="detail-section">
+      <h4>🎼 작사·작곡 및 탄생 배경</h4>
+      <p id="detailBackground" style="margin:0; font-size:13px;"></p>
     </div>
 
-    <hr style="border:0; border-top:1px solid var(--border); margin: 20px 0;">
-
-    <div id="songList"></div>
-  </div>
-
-  <!-- [화면 2] 노래 직접 추가하기 -->
-  <div id="addView" class="view">
-    <h2>🎵 새로운 노래 등록하기</h2>
-    <p class="subtitle">원하는 노래 정보를 입력해 목록에 추가해보세요</p>
-
-    <div class="form-group">
-      <label for="newGenre">✨ 장르 선택</label>
-      <select id="newGenre">
-        <option value="ballad">발라드</option>
-        <option value="hiphop">힙합 / 알앤비</option>
-        <option value="pop">팝송 / 인디</option>
-      </select>
+    <div class="detail-section">
+      <h4>✍️ 가사 속 숨겨진 의미와 감상 포인트</h4>
+      <p id="detailMeaning" style="margin:0; font-size:13px;"></p>
     </div>
 
-    <div class="form-group">
-      <label for="newMood">🎨 분위기 선택</label>
-      <select id="newMood">
-        <option value="emotional">잔잔하고 감성적인</option>
-        <option value="upbeat">신나고 활기찬</option>
-        <option value="healing">위로가 되는 힐링</option>
-      </select>
-    </div>
+    <div style="font-weight: 600; font-size: 14px; margin-top: 14px; margin-bottom: 4px; color: #495057;">🎶 주요 후렴구 가사</div>
+    <div id="detailLyrics" class="lyrics-box"></div>
 
-    <div class="form-group">
-      <label for="newTitle">🎤 노래 제목</label>
-      <input type="text" id="newTitle" placeholder="예: 사건의 지평선">
-    </div>
+    <a id="detailYoutube" href="#" target="_blank" rel="noopener noreferrer" class="youtube-link">
+      ▶️ 유튜브에서 Official Audio 검색
+    </a>
 
-    <div class="form-group">
-      <label for="newArtist">👤 가수 이름</label>
-      <input type="text" id="newArtist" placeholder="예: 윤하">
-    </div>
-
-    <div class="form-group">
-      <label for="newDesc">💡 곡 소개</label>
-      <textarea id="newDesc" rows="3" placeholder="이 노래에 대한 간단한 설명을 적어주세요"></textarea>
-    </div>
-
-    <button class="btn btn-success" onclick="addNewSong()">노래 등록하기</button>
-    <button class="btn btn-secondary" onclick="switchView('mainView')">← 목록으로 돌아가기</button>
-  </div>
-
-  <!-- [화면 3] 평점 및 리뷰 남기기 -->
-  <div id="reviewView" class="view">
-    <h2 id="reviewSongTitle">노래 제목</h2>
-    <p id="reviewSongArtist" class="subtitle" style="margin-bottom: 16px;">가수 이름</p>
-
-    <div class="form-group">
-      <label for="rating">⭐ 별점 선택</label>
-      <select id="rating">
-        <option value="⭐⭐⭐⭐⭐">⭐⭐⭐⭐⭐ (5점 - 최고예요!)</option>
-        <option value="⭐⭐⭐⭐">⭐⭐⭐⭐ (4점 - 좋아요)</option>
-        <option value="⭐⭐⭐">⭐⭐⭐ (3점 - 보통이에요)</option>
-        <option value="⭐⭐">⭐⭐ (2점 - 아쉬워요)</option>
-        <option value="⭐">⭐ (1점 - 별로예요)</option>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="reviewText">💬 한줄 후기 및 감상평</label>
-      <textarea id="reviewText" rows="3" placeholder="이 노래에 대한 생각을 남겨주세요!"></textarea>
-    </div>
-
-    <button class="btn" onclick="saveReview()">평가 등록하기</button>
-    <button class="btn btn-secondary" onclick="switchView('mainView')">← 목록으로 돌아가기</button>
-
-    <div id="savedReviewsContainer" style="margin-top: 20px;">
-      <h3 style="font-size: 14px; margin-bottom: 8px;">📝 남겨진 후기</h3>
-      <div id="reviewList">등록된 후기가 없습니다.</div>
-    </div>
+    <button class="btn" onclick="goToPage(1)">← 목록으로 돌아가기</button>
   </div>
 
 </div>
-<a class="st-btn" href="index.html" style="font-size: 12px;"><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>first page</a>
+<a class="st-btn" href="index.html" style="position: relative; left: -26.1%; top: -360px; z-index: 5;">first page</a>
 
 <script>
-  // 기본 노래 데이터베이스
-  const songsData = {
-    "ballad_emotional": [
-      { id: "b1", title: "사건의 지평선", artist: "윤하", desc: "끝과 시작을 담은 서정적이면서도 벅차오르는 감성의 명곡입니다." },
-      { id: "b2", title: "너의 모든 순간", artist: "성시경", desc: "따뜻한 피아노 선율과 감미로운 목소리가 마음을 포근하게 채워줍니다." }
-    ],
-    "ballad_upbeat": [
-      { id: "b3", title: "아로하", artist: "조정석", desc: "듣기만 해도 기분이 좋아지는 밝고 경쾌한 리듬의 고백송입니다." }
-    ],
-    "ballad_healing": [
-      { id: "b4", title: "한숨", artist: "이하이", desc: "지친 하루 끝에 깊은 위로를 건네주는 따뜻한 노래입니다." }
-    ],
-    "hiphop_emotional": [
-      { id: "h1", title: "Instagram", artist: "DEAN", desc: "새벽 감성에 잘 어울리는 몽환적이고 세련된 알앤비 트랙입니다." }
-    ],
-    "hiphop_upbeat": [
-      { id: "h2", title: "Hype Boy", artist: "NewJeans", desc: "청량하고 중독성 있는 비트로 기분을 순식간에 업시켜주는 곡입니다." }
-    ],
-    "hiphop_healing": [
-      { id: "h3", title: "양화대교", artist: "Zion.T", desc: "담담하게 건네주는 진심 어린 가사가 큰 울림과 위로를 줍니다." }
-    ],
-    "pop_emotional": [
-      { id: "p1", title: "Off My Face", artist: "Justin Bieber", desc: "사랑에 깊게 빠진 감정을 달콤하고 부드럽게 표현한 어쿠스틱 팝입니다." }
-    ],
-    "pop_upbeat": [
-      { id: "p2", title: "Dynamite", artist: "BTS", desc: "활기차고 신나는 디스코 팝 스타일의 에너지 넘치는 곡입니다." }
-    ],
-    "pop_healing": [
-      { id: "p3", title: "Fix You", artist: "Coldplay", desc: "잔잔하게 시작해 웅장하게 터지는 사운드가 깊은 치유를 선사합니다." }
-    ]
-  };
+  // 27곡 전체 세세한 해설 데이터베이스
+  const songsData = [
+    { 
+      title: "사건의 지평선", 
+      artist: "윤하", 
+      desc: "끝과 시작을 담은 서정적이면서도 벅차오르는 감성의 명곡입니다.", 
+      background: "싱어송라이터 윤하가 직접 작사·작곡한 곡으로, 블랙홀의 경계면인 '사건의 지평선'이라는 과학적 개념을 이별과 새로운 시작이라는 인문학적 은유로 풀어냈습니다. 잔잔한 피아노 인트로로 시작해 곡이 진행될수록 웅장한 밴드 사운드와 오케스트레이션이 폭발하듯 고조되는 구조가 특징입니다.",
+      meaning: "'너와 내 맘에 살아 숨 쉴 테니'라는 대목처럼, 관계의 끝이 곧 비극이 아니라 각자의 우주에서 새로운 시작임을 역설합니다. 힘든 시기를 겪는 이들에게 '지나간 시간은 아낌없이 반짝였다'며 따뜻한 긍정의 에너지를 건네는 치유의 메시지를 담고 있습니다.",
+      lyrics: "저기 사라진 별의 자리 아스라이 하얀 빛\n한동안은 꺼내 볼 수 있을 거야\n아낌없이 반짝인 시간은 조금씩 옅어져 가더라도\n너와 내 맘에 살아 숨 쉴 테니" 
+    },
+    { 
+      title: "너의 모든 순간", 
+      artist: "성시경", 
+      desc: "따뜻한 피아노 선율과 감미로운 목소리가 마음을 포근하게 채워줍니다.", 
+      background: "드라마 '별에서 온 그대' OST로 큰 사랑을 받은 곡입니다. 작사가 심현보가 가사를 쓰고 성시경이 직접 작곡하여 두 사람의 환상적인 호흡을 자랑합니다. 편안하면서도 깊은 울림을 주는 어쿠스틱 피아노와 스트링 라인이 곡 전체의 로맨틱한 분위기를 극대화합니다.",
+      meaning: "사랑하는 사람이 숨 쉬고 살아가는 모든 일상의 순간에 내가 함께하고 싶다는 절실하고도 헌신적인 사랑을 고백합니다. 과장된 표현 없이 담백한 진심을 꾹꾹 눌러 담아 들을수록 마음에 깊은 여운을 남깁니다.",
+      lyrics: "너의 모든 순간 그게 나였으면 좋겠다\n생각만 해도 가슴이 차올라 나는 온통 너로\n니 모든 순간 나였으면" 
+    },
+    { 
+      title: "첫눈처럼 너에게 가겠다", 
+      artist: "에일리", 
+      desc: "극적인 오케스트라 선율과 애절한 보컬이 깊은 여운을 남깁니다.", 
+      background: "드라마 '도깨비' OST의 정점을 찍은 곡으로, 웅장한 오케스트레이션과 에일리의 폭발적이면서도 섬세한 감정선이 완벽한 조화를 이룹니다. 이별의 아픔 속에서도 상대방을 향해 닿고 싶어 하는 간절한 마음을 오롯이 담아냈습니다.",
+      meaning: "눈이 내리는 풍경처럼 자연스럽고도 불가피하게 다가온 사랑의 기억을 회상합니다. '모든 날이 좋았다'는 명대사와 함께 누군가를 깊이 사랑했던 시간 그 자체의 찬란함을 애절하게 되새깁니다.",
+      lyrics: "너와 함께 했던 모든 시간이 눈부셨다\n날이 좋아서, 날이 좋지 않아서,\n날이 적당해서, 모든 날이 좋았다" 
+    },
+    { 
+      title: "아로하", 
+      artist: "조정석", 
+      desc: "듣기만 해도 기분이 좋아지는 밝고 경쾌한 리듬의 고백송입니다.", 
+      background: "그룹 쿨의 원곡을 배우 조정석이 '슬기로운 의사생활' OST로 리메이크한 곡입니다. 따뜻한 밴드 사운드와 조정석 특유의 다정하고 친근한 보컬 톤이 어우러져 청자에게 기분 좋은 설렘을 선사합니다.",
+      meaning: "화려한 조건이나 거창한 약속보다 '내 곁에 너만 있어주면 된다'는 소박하면서도 명확한 사랑의 진심을 담고 있습니다. 지친 일상 속에서 가장 큰 힘이 되어주는 소중한 사람에게 건네는 따뜻한 고백입니다.",
+      lyrics: "나 바라는 건 오직 하나 영원한 행복을 꿈꾸지만\n화려하지 않아도 꿈같진 않아도 너만 있어주면 돼" 
+    },
+    { 
+      title: "예뻤어", 
+      artist: "DAY6", 
+      desc: "시원하게 터지는 밴드 사운드가 매력적인 감성 록 발라드입니다.", 
+      background: "밴드 데이식스의 대표 명곡으로, 이별 후 지나간 연인을 담담히 회상하는 서사를 담았습니다. 잔잔한 도입부에서 시작해 후렴구로 갈수록 고조되는 드럼과 일렉  기타 사운드가 감정선을 극적으로 밀고 나갑니다.",
+      meaning: "비록 지금은 남남이 되었지만, 함께했던 모든 순간과 눈빛, 목소리까지 '너라는 존재 자체가 너무나 예뻤다'고 회고합니다. 슬프지만 아름다웠던 청춘의 한 페이지를 시원한 록 사운드로 승화시켰습니다.",
+      lyrics: "예뻤어 날 바라봐 주던 그 눈빛\n날 불러주던 그 목소리 다\n지나간 내용들이지만\n너무나도 네가 예뻤어" 
+    },
+    { 
+      title: "사랑인가 봐", 
+      artist: "멜로망스", 
+      desc: "설레는 마음을 상큼하고 달콤하게 녹여낸 로맨틱한 발라드입니다.", 
+      background: "김민석의 독보적인 고음과 감미로운 피아노 선율이 돋보이는 곡입니다. 드라마 '사내맞선'의 분위기에 맞춰 사랑에 빠진 순간의 간지러운 감정과 설렘을 유쾌하고 청량하게 풀어냈습니다.",
+      meaning: "수많은 사람들 속에서 왜 하필 너에게 이토록 마음이 끌리는지 스스로에게 묻게 되는, 사랑의 마법 같은 시작을 표현합니다. 온통 상대방 생각으로 가득 찬 일상의 변화를 달콤하게 그려냅니다.",
+      lyrics: "사랑인가 봐 수많은 사람 중에서\n왜 하필 너인지\n왜 내가 널 이렇게\n생각하는지" 
+    },
+    { 
+      title: "한숨", 
+      artist: "이하이", 
+      desc: "지친 하루 끝에 깊은 위로를 건네주는 따뜻한 노래입니다.", 
+      background: "고(故) 샤이니 종현이 작사·작곡하여 이하이에게 선물한 곡입니다. 화려한 기교를 배제하고 차분한 피아노 선율과 이하이의 담담하면서도 호소력 짙은 보컬만으로 곡을 채워, 듣는 이의 마음을 무장해제 시킵니다.",
+      meaning: "누구나 삶 속에서 남몰래 내쉬는 '한숨'의 깊은 무게를 온전히 공감해 줍니다. '누구의 짓궂은 실수에 마음에 멍이 들 때도 괜찮다'며 아무런 조건 없이 나를 안아주는 듯한 무한한 위로와 안정감을 선사합니다.",
+      lyrics: "숨을 크게 쉬어봐요\n누구의 짓궂은 실수에 마음에 멍이 들 때도\n괜찮아요 내가 안아줄게요" 
+    },
+    { 
+      title: "밤편지", 
+      artist: "아이유", 
+      desc: "조용한 밤 어쿠스틱 기타 소리와 함께 마음을 차분히 달래주는 곡입니다.", 
+      background: "아이유 특유의 섬세한 서정성이 돋보이는 대표 어쿠스틱 트랙입니다. 밤하늘의 반딧불과 조용한 서정성을 담은 가사에 어쿠스틱 기타의 담백한 연주가 더해져 편안한 안정감을 줍니다.",
+      meaning: "사랑하는 이가 잠든 밤, 편안하고 행복한 꿈을 꾸기를 바라는 마음을 편지를 쓰듯 차분히 읊조립니다. 화려한 고백보다 진심 어린 안부를 건네는 묵직한 사랑의 깊이를 전합니다.",
+      lyrics: "이 밤 그날의 반딧불을\n당신의 창 가까이 보낼게요\n사랑한다는 말이에요" 
+    },
+    { 
+      title: "모든 날, 모든 순간", 
+      artist: "폴킴", 
+      desc: "소중한 사람에게 묵묵히 힘이 되어주겠다는 진심 어린 고백이 담긴 곡입니다.", 
+      background: "따뜻한 음색의 대명사 폴킴이 부른 곡으로, 담백하고 진정성 있는 보컬과 아름다운 스트링 편곡이 어우러져 결혼식 축가나 고백 송으로 큰 사랑을 받고 있습니다.",
+      meaning: "네가 힘들 때나 기쁠 때나 언제나 그 자리에서 든든한 버팀목이 되어주겠다는 묵직한 약속을 담고 있습니다. 일상의 모든 순간을 함께 나누고 싶다는 순수한 영원의 소망을 노래합니다.",
+      lyrics: "모든 날 모든 순간 함께 할 수 있다면\n햇살 좋은 그 곳에서 나 너와 기댈 테니까" 
+    },
+    { 
+      title: "Instagram", 
+      artist: "DEAN", 
+      desc: "새벽 감성에 잘 어울리는 몽환적이고 세련된 알앤비 트랙입니다.", 
+      background: "알앤비 싱어송라이터 딘(DEAN)이 발표한 곡으로, 현대인들이 스마트폰 속 SNS 바다를 떠돌며 느끼는 공허함과 고립감을 감각적인 알앤비 비트에 녹여냈습니다.",
+      meaning: "화려한 타인의 일상을 구경하면서 아이러니하게도 자신의 외로움은 더욱 깊어지는 현대인의 자화상을 날카롭게 포착했습니다. 늦은 밤 방 안에서 홀로 스마트폰 액정 빛을 바라보는 무기력한 감정을 완벽히 대변합니다.",
+      lyrics: "다들 뻔한 스토리에 넌 괴로워하며\n또 한숨을 푹 쉬고 있네\n내일이 올 걸 아는데\n난 핸드폰을 놓지 못해" 
+    },
+    { 
+      title: "헤픈 우연", 
+      artist: "헤이즈", 
+      desc: "비 오는 날 듣기 좋은 서정적인 멜로디의 감성 알앤비입니다.", 
+      background: "싱어송라이터 헤이즈의 독보적인 이별 감성이 담긴 곡입니다. 비트감 있는 리듬 위에 서정적인 멜로디와 시적인 가사가 얹어져, 슬프지만 덤덤하게 인연의 의미를 되새기게 만듭니다.",
+      meaning: "우연처럼 다가왔던 만남과 이별이 사실은 거스를 수 없는 필연이었음을 이야기합니다. 지나간 인연을 탓하기보다 그 모든 순간이 삶의 아름다운 조각이었음을 품어 안는 성숙한 시선을 담았습니다.",
+      lyrics: "우리 만나지 않았더라면\n어땠을까 싶은 생각들에 닿으면" 
+    },
+    { 
+      title: "숨이 차", 
+      artist: "이영지", 
+      desc: "내면의 고민과 감정을 솔직하게 담아내어 깊은 공감을 이끌어냅니다.", 
+      background: "강렬한 랩과 진정성 있는 메시지를 오가는 이영지만의 음악적 색채가 돋보이는 곡입니다. 숨 가쁘게 돌아가는 현실 속에서 잠시 멈춰 서서 내면의 목소리를 돌아보는 서사를 담았습니다.",
+      meaning: "앞만 보고 치열하게 달려오느라 지친 자신에게 건네는 치유와 격려의 메시지입니다. 때로는 숨이 차오를 때 잠시 쉬어가도 괜찮다는 따뜻한 연대의식을 전달합니다.",
+      lyrics: "달려왔던 시간 속에서\n잠시 숨을 고르며 내일을 준비해" 
+    },
+    { 
+      title: "Hype Boy", 
+      artist: "NewJeans", 
+      desc: "청량하고 중독성 있는 비트로 기분을 순식간에 업시켜주는 곡입니다.", 
+      background: "2000년대 R&B 팝 사운드를 현대적으로 재해석하여 대중음악계에 신선한 충격을 준 뉴진스의 대표곡입니다. 트렌디한 비트와 멤버들의 독보적인 음색이 완벽한 조화를 이룹니다.",
+      meaning: "좋아하는 사람 앞에서 느끼는 풋풋한 설렘과 주체할 수 없는 에너지를 당당하고 자연스럽게 표현했습니다. 청춘 특유의 건강하고 자유로운 바이브를 가득 담고 있습니다.",
+      lyrics: "Cause I know what you like boy\nOne two three four" 
+    },
+    { 
+      title: "시차 (We Are)", 
+      artist: "우원재", 
+      desc: "깔끔한 비트 위에 리드미컬한 랩이 돋보이는 에너지 넘치는 곡입니다.", 
+      background: "그레이(GRAY)의 세련된 프로듀싱과 우원재, 로꼬, GRAY의 환상적인 시너지가 돋보이는 힙합 명곡입니다. 각자의 자리에서 치열하게 살아가는 청춘들의 삶을 '시차'라는 주제로 풀어냈습니다.",
+      meaning: "우린 모두 저마다 다른 속도와 시차 속에서 살아간다는 진솔한 깨달음을 줍니다. 남들과 비교하며 조급해하기보다, 자신만의 타임라인을 묵묵히 걸어 나가겠다는 단단한 다짐을 전합니다.",
+      lyrics: "우린 다른 시차 속에서 서로를 바라보네\n결국엔 마주할 수 있기를" 
+    },
+    { 
+      title: "Super Shy", 
+      artist: "NewJeans", 
+      desc: "경쾌한 저크 비트와 상큼한 가사가 절로 어깨를 들썩이게 합니다.", 
+      background: "독특한 저크(Jerk) 리듬과 중독성 있는 후렴구가 특징인 뉴진스의 여름 대표곡입니다. 수줍음이 많지만 다가가고 싶은 마음을 경쾌하고 트렌디한 사운드로 풀어냈습니다.",
+      meaning: "마음속으로는 용기를 내어 다가가고 싶지만 막상 앞에 서면 작아지는 귀여운 짝사랑의 감정을 담았습니다. 풋풋하고 솔직한 감정 표현이 듣는 이에게 미소를 짓게 만듭니다.",
+      lyrics: "Super shy, super shy\nBut wait a minute, I'm make you mine" 
+    },
+    { 
+      title: "양화대교", 
+      artist: "Zion.T", 
+      desc: "담담하게 건네주는 진심 어린 가사가 큰 울림과 위로를 줍니다.", 
+      background: "자이언티가 어린 시절 가난했던 가정환경과 아버지와의 추억을 회상하며 직접 작사·작곡한 자서전적 곡입니다. 피아노와 보컬 중심의 미니멀한 구성 덕분에 가사의 스토리텔링이 영화처럼 선명하게 다가옵니다.",
+      meaning: "가족을 위해 치열하게 일하셨던 아버지를 이해하게 된 아들의 마음과, '행복하자 우리 아프지 말고'라는 지극히 소박하지만 가장 강력한 위로의 메시지를 전합니다. 평범한 일상의 소중함을 일깨워주는 명곡입니다.",
+      lyrics: "행복하자 우리 행복하자\n아프지 말고 아프지 말고\n행복하자 우리 행복하자\n아프지 말고" 
+    },
+    { 
+      title: "거북선", 
+      artist: "비와이", 
+      desc: "스스로에 대한 확신과 긍정의 에너지를 불어넣어 주는 곡입니다.", 
+      background: "엠넷 '쇼미더머니'를 통해 폭발적인 반응을 이끌어낸 웅장한 힙합 트랙입니다. 거칠고 몰아치는 비트 위에서 자신의 신념과 실력으로 거침없이 전진하겠다는 의지를 보여줍니다.",
+      meaning: "주위의 흔들림이나 의심에 굴하지 않고, 오직 내 안의 확신을 믿고 앞으로 나아가겠다는 굳센 기개를 담았습니다. 힘든 도전을 앞둔 이들에게 뜨거운 투지를 불어넣어 줍니다.",
+      lyrics: "내일의 나는 오늘의 나보다\n더 나아질 거라는 믿음으로 앞으로" 
+    },
+    { 
+      title: "소주 한 잔", 
+      artist: "창모", 
+      desc: "지친 일상 속에서 치열하게 살아가는 모든 이들을 위로하는 곡입니다.", 
+      background: "특유의 감성적인 피아노 멜로디와 직관적인 가사가 돋보이는 힙합 트랙입니다. 하루 끝에 마시는 소주 한 잔처럼, 거칠지만 진솔한 삶의 단면을 음악 속에 녹여냈습니다.",
+      meaning: "오늘도 고생한 자기 자신을 스스로 토닥이며 내일을 살아갈 힘을 충전합니다. 평범한 청춘들이 일상에서 마주하는 무게와 고단함을 따뜻하게 감싸 안아줍니다.",
+      lyrics: "오늘도 수고했어 내 자신에게\n가볍게 건네주는 한 잔의 위로" 
+    },
+    { 
+      title: "Off My Face", 
+      artist: "Justin Bieber", 
+      desc: "사랑에 깊게 빠진 감정을 달콤하고 부드럽게 표현한 어쿠스틱 팝입니다.", 
+      background: "저스틴 비버의 정규 앨범 수록곡으로, 감미로운 어쿠스틱 기타 리프 위에 그의 부드러운 가사 전달력이 돋보이는 곡입니다. 복잡한 사운드 없이 목소리와 기타 하나에 온전히 집중하게 만듭니다.",
+      meaning: "사랑에 너무 깊게 취해 정신을 차릴 수 없을 정도로 상대방에게 푹 빠진 상태를 'Off my face'라는 표현으로 재치 있게 비유했습니다. 사랑을 시작할 때 느끼는 순수한 벅차오름을 가득 담고 있습니다.",
+      lyrics: "I'm off my face, in love with you\nAnd I'm out of my head" 
+    },
+    { 
+      title: "Paris in the Rain", 
+      artist: "Lauv", 
+      desc: "비 오는 파리의 낭만적인 분위기를 그대로 담아낸 감성 팝송입니다.", 
+      background: "미국의 싱어송라이터 라우브(Lauv)의 대표 로맨틱 팝 트랙입니다. 부드러운 신디사이저 사운드와 감성적인 보컬이 어우러져 마치 영화 속 한 장면 같은 포근함을 선사합니다.",
+      meaning: "사랑하는 사람과 함께라면 비가 내리는 파리든 어디든 상관없이 그 모든 공간이 가장 안전하고 완벽한 낙원이 된다는 달콤한 로맨스를 노래합니다.",
+      lyrics: "Anywhere with you feels right\nAnywhere with you feels like Paris in the rain" 
+    },
+    { 
+      title: "Stay", 
+      artist: "The Kid LAROI, Justin Bieber", 
+      desc: "감성적이면서도 중독성 있는 비트가 귀를 사로잡는 팝 트랙입니다.", 
+      background: "글로벌 차트를 휩쓴 메가 히트 곡으로, 신나고 빠른 템포의 신스 팝 사운드와 대비되는 애절한 가사 내용이 독특한 매력을 자아냅니다.",
+      meaning: "자신의 실수로 관계가 망가질까 두려워하며, 제발 떠나지 말고 곁에 머물러달라고 애원하는 연인의 절실한 심정을 중독성 있는 멜로디로 풀어냈습니다.",
+      lyrics: "I do the same thing I told you that I never would\nI told you I'd change" 
+    },
+    { 
+      title: "Dynamite", 
+      artist: "BTS", 
+      desc: "활기차고 신나는 디스코 팝 스타일의 에너지 넘치는 곡입니다.", 
+      background: "전 세계에 활력과 희망을 불어넣기 위해 발표된 방탄소년단의 첫 영어 싱글 곡입니다. 1970년대 레트로 디스코 팝 감성을 완벽하게 재현하여 전 연령층이 함께 즐길 수 있는 신나는 리듬감을 선사합니다.",
+      meaning: "비록 힘든 세상이지만 자신들만의 밝은 에너지와 음악을 통해 밤을 환하게 밝히겠다는 긍정적인 메시지를 담고 있습니다. 일상 속 활력이 필요할 때 언제든 기분 전환을 할 수 있는 곡입니다.",
+      lyrics: "Cause I-I-I'm in the stars tonight\nSo watch me bring the fire and set the night alight" 
+    },
+    { 
+      title: "Levitating", 
+      artist: "Dua Lipa", 
+      desc: "신나는 펑키 리듬으로 몸을 들썩이게 만드는 트렌디한 팝입니다.", 
+      background: "영국을 대표하는 팝스타 두아 리파의 댄서블한 트랙으로, 80년대 레트로 디스코와 현대적인 일렉트로 팝 사운드가 화려하게 결합된 명곡입니다.",
+      meaning: "사랑에 빠졌을 때 온몸이 중력을 벗어나 우주로 붕 떠오르는 듯한 짜릿하고 환상적인 감각을 유쾌하고 세련되게 시각화했습니다.",
+      lyrics: "You want me, I want you, baby\nMy sugarboo, I'm levitating" 
+    },
+    { 
+      title: "As It Was", 
+      artist: "Harry Styles", 
+      desc: "청량한 신디사이저 사운드와 리드미컬한 멜로디가 매력적인 곡입니다.", 
+      background: "해리 스타일스의 감각적인 음악 세계를 보여주는 트랙입니다. 경쾌하고 청량한 악기 구성과 달리, 가사 속에는 변화하는 삶과 외로움에 대한 깊은 사색이 담겨 있습니다.",
+      meaning: "세상도 우리도 예전 같지 않다는 쓸쓸한 진실을 인정하면서도, 그 변화 속에서 스스로를 찾아가는 여정을 담담하고 세련되게 풀어냅니다.",
+      lyrics: "In this world, it's just us\nYou know it's not the same as it was" 
+    },
+    { 
+      title: "Fix You", 
+      artist: "Coldplay", 
+      desc: "잔잔하게 시작해 웅장하게 터지는 사운드가 깊은 치유를 선사합니다.", 
+      background: "영국의 록밴드 콜드플레이가 기운을 잃은 아내를 위로하기 위해 만든 곡입니다. 초반부의 조용한 오르간 연주와 후반부의 폭발적인 기타 솔로 및 합창이 극적인 카타르시스를 선사합니다.",
+      meaning: "실패하고 상처받아 주저앉은 이에게 '빛이 너를 집으로 인도할 것이고, 내가 너의 아픈 곳을 고쳐주겠다'며 묵묵히 곁을 지켜주는 절대적인 지지와 치유의 메시지를 전합니다.",
+      lyrics: "Lights will guide you home\nAnd ignite your bones\nAnd I will try to fix you" 
+    },
+    { 
+      title: "주저하는 연인들을 위해", 
+      artist: "잔나비", 
+      desc: "따뜻한 빈티지 사운드와 시적인 가사가 마음을 어루만져 주는 인디 명곡입니다.", 
+      background: "밴드 잔나비의 서정적인 음악성이 극에 달한 곡으로, 7080 감성을 연상시키는 클래식한 오케스트레이션과 아날로그 감성의 밴드 사운드가 깊은 여운을 남깁니다.",
+      meaning: "청춘의 문턱에서 서투르고 망설여지는 사랑과 아픔을 시적인 노랫말로 아름답게 빚어냈습니다. 밤이 찾아오면 우리들만의 비밀을 새기며 서로를 보듬어주자는 위로를 건넵니다.",
+      lyrics: "그러다 밤이 찾아오면\n우리 둘만의 비밀을 새겨요" 
+    },
+    { 
+      title: "Count On Me", 
+      artist: "Bruno Mars", 
+      desc: "친구와의 우정과 서로에 대한 든든한 믿음을 노래하는 밝고 따뜻한 팝입니다.", 
+      background: "브루노 마스의 감미로운 목소리와 경쾌한 우쿨렐레 선율이 어우러진 어쿠스틱 팝입니다. 누구나 쉽게 따라 부를 수 있는 친근한 멜로디가 특징입니다.",
+      meaning: "어렵고 힘든 순간이 찾아올 때 언제든 하나, 둘, 셋을 세면 네 곁에 달려가 손을 잡아주겠다는 변함없는 우정과 신뢰의 메시지를 담고 있습니다.",
+      lyrics: "You can count on me like one, two, three\nI'll be there" 
+    }
+  ];
 
-  let reviewsStorage = {};
-  let currentSelectedSong = null;
-
-  function switchView(viewId) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    document.getElementById(viewId).classList.add('active');
+  function goToPage(pageNum) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page' + pageNum).classList.add('active');
+    window.scrollTo(0, 0);
   }
 
-  function renderSongs() {
-    const genre = document.getElementById('genre').value;
-    const mood = document.getElementById('mood').value;
-    const list = songsData[`${genre}_${mood}`] || [];
-    const container = document.getElementById('songList');
+  function renderSongList() {
+    const container = document.getElementById('songListContainer');
+    container.innerHTML = "";
 
-    if (list.length === 0) {
-      container.innerHTML = '<div style="text-align:center; color:var(--muted); padding:20px;">등록된 노래가 없습니다. 위 버튼을 눌러 첫 곡을 추가해보세요!</div>';
-      return;
-    }
-
-    container.innerHTML = list.map(song => {
-      const ytQuery = encodeURIComponent(`${song.artist} ${song.title} Official Audio`);
-      return `
-        <div class="song-item">
-          <div class="song-header">
-            <span class="song-title">${song.title}</span>
-            <span class="song-artist">${song.artist}</span>
-          </div>
-          <p class="song-desc">${song.desc}</p>
-          <a class="btn" style="background:#ff0000; margin-bottom:6px;" href="https://www.youtube.com/results?search_query=${ytQuery}" target="_blank" rel="noopener noreferrer">
-            ▶️ 유튜브에서 듣기
-          </a>
-          <button class="btn" style="background:#4dabf7;" onclick="openReview('${song.id}', '${song.title}', '${song.artist}')">
-            ⭐ 평점 및 후기 남기기
-          </button>
+    songsData.forEach((song, index) => {
+      const card = document.createElement('div');
+      card.className = 'song-card';
+      card.innerHTML = `
+        <div class="song-number">${index + 1}</div>
+        <div class="song-info">
+          <div class="song-title">${song.title}</div>
+          <div class="song-artist">${song.artist}</div>
         </div>
       `;
-    }).join('');
+      card.onclick = () => showDetail(song);
+      container.appendChild(card);
+    });
   }
 
-  function addNewSong() {
-    const genre = document.getElementById('newGenre').value;
-    const mood = document.getElementById('newMood').value;
-    const title = document.getElementById('newTitle').value.trim();
-    const artist = document.getElementById('newArtist').value.trim();
-    const desc = document.getElementById('newDesc').value.trim();
-
-    if (!title || !artist || !desc) {
-      alert('모든 항목을 빠짐없이 입력해주세요!');
-      return;
-    }
-
-    const key = `${genre}_${mood}`;
-    if (!songsData[key]) {
-      songsData[key] = [];
-    }
-
-    const newSong = {
-      id: 'custom_' + Date.now(),
-      title: title,
-      artist: artist,
-      desc: desc
-    };
-
-    songsData[key].unshift(newSong);
-
-    // 입력창 초기화
-    document.getElementById('newTitle').value = '';
-    document.getElementById('newArtist').value = '';
-    document.getElementById('newDesc').value = '';
-
-    alert('성공적으로 노래가 추가되었습니다!');
+  function showDetail(song) {
+    document.getElementById('detailTitle').innerText = song.title;
+    document.getElementById('detailArtist').innerText = song.artist;
+    document.getElementById('detailDesc').innerText = song.desc;
+    document.getElementById('detailBackground').innerText = song.background;
+    document.getElementById('detailMeaning').innerText = song.meaning;
+    document.getElementById('detailLyrics').innerText = song.lyrics;
     
-    // 메인 화면의 셀렉트박스를 방금 추가한 장르/분위기로 맞춰준 뒤 목록 갱신
-    document.getElementById('genre').value = genre;
-    document.getElementById('mood').value = mood;
-    renderSongs();
-    switchView('mainView');
-  }
-
-  function openReview(id, title, artist) {
-    currentSelectedSong = id;
-    document.getElementById('reviewSongTitle').innerText = title;
-    document.getElementById('reviewSongArtist').innerText = artist;
-    document.getElementById('reviewText').value = '';
+    const query = `${song.artist} ${song.title} Official Audio`;
+    document.getElementById('detailYoutube').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
     
-    displayReviews(id);
-    switchView('reviewView');
+    goToPage(2);
   }
 
-  function saveReview() {
-    const rating = document.getElementById('rating').value;
-    const text = document.getElementById('reviewText').value.trim();
-
-    if (!text) {
-      alert('후기 내용을 입력해주세요!');
-      return;
-    }
-
-    if (!reviewsStorage[currentSelectedSong]) {
-      reviewsStorage[currentSelectedSong] = [];
-    }
-
-    reviewsStorage[currentSelectedSong].unshift({ rating, text });
-    document.getElementById('reviewText').value = '';
-    displayReviews(currentSelectedSong);
-  }
-
-  function displayReviews(songId) {
-    const listContainer = document.getElementById('reviewList');
-    const songReviews = reviewsStorage[songId] || [];
-
-    if (songReviews.length === 0) {
-      listContainer.innerHTML = '<div style="color:var(--muted); font-size:13px; margin-top:6px;">아직 작성된 후기가 없습니다. 첫 후기를 남겨보세요!</div>';
-      return;
-    }
-
-    listContainer.innerHTML = songReviews.map(r => `
-      <div class="review-card">
-        <div style="font-weight:600; margin-bottom:2px;">${r.rating}</div>
-        <div>${r.text}</div>
-      </div>
-    `).join('');
-  }
-
-  // 초기 실행
-  renderSongs();
+  // 초기 실행 시 목록 렌더링
+  renderSongList();
 </script>
 </body></html>
